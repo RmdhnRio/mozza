@@ -36,21 +36,31 @@ export const FlashSaleCard: React.FC<FlashSaleCardProps> = ({
   const { title, coverImage, originalPrice, price, rating, flashSaleMeta } = product
   const endTime = flashSaleMeta?.endTime || ''
   const carouselImages = flashSaleMeta?.carouselImages || [coverImage]
-  const [timeRemaining, setTimeRemaining] = useState(() => calculateTimeRemaining(endTime))
+  const [timeRemaining, setTimeRemaining] = useState<{
+    hours: number
+    minutes: number
+    seconds: number
+    expired: boolean
+  } | null>(null)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const { addToCart } = useCart()
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeRemaining(calculateTimeRemaining(endTime))
-    }, 1000)
-    return () => clearInterval(timer)
+    const tick = () => setTimeRemaining(calculateTimeRemaining(endTime))
+    const initialFrame = requestAnimationFrame(tick)
+    const timer = setInterval(tick, 1000)
+    return () => {
+      cancelAnimationFrame(initialFrame)
+      clearInterval(timer)
+    }
   }, [endTime])
 
   const formatTime = (num: number) => num.toString().padStart(2, '0')
-  const timerDisplay = `${formatTime(timeRemaining.hours)}:${formatTime(
-    timeRemaining.minutes
-  )}:${formatTime(timeRemaining.seconds)}`
+  const timerDisplay = timeRemaining
+    ? `${formatTime(timeRemaining.hours)}:${formatTime(
+        timeRemaining.minutes
+      )}:${formatTime(timeRemaining.seconds)}`
+    : '--:--:--'
 
   const renderStars = (ratingVal: number = 0) => {
     const fullStars = Math.floor(ratingVal)
@@ -98,12 +108,12 @@ export const FlashSaleCard: React.FC<FlashSaleCardProps> = ({
 
             <span
               className={`font-switzer text-xs font-semibold tabular-nums px-2.5 py-1 rounded-full ${
-                timeRemaining.expired
+                timeRemaining?.expired
                   ? 'text-red-600 bg-red-50'
                   : 'text-brand-pink bg-pink-50'
               }`}
             >
-              {timeRemaining.expired ? 'Ended' : timerDisplay}
+              {timeRemaining?.expired ? 'Ended' : timerDisplay}
             </span>
           </div>
 

@@ -3,7 +3,6 @@
 import React, { useRef } from 'react'
 import Image from 'next/image'
 import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion'
-import { MOZZA_MOTION } from '@/app/styles'
 
 interface ScrollRevealProps {
   children: React.ReactNode
@@ -13,27 +12,36 @@ interface ScrollRevealProps {
 }
 
 /**
- * Subtle, compositor-only scroll entrance synced with Lenis.
- * Falls back to opacity-only cross-fade under prefers-reduced-motion.
+ * Resilient Lenis-synced scroll entrance.
+ * Never hides elements at opacity: 0 on SSR or missed IntersectionObserver —
+ * instead glides smoothly with scroll progress so content is always visible.
  */
 export function ScrollReveal({
   children,
   className = '',
-  delay = 0,
-  yOffset = 20,
+  yOffset = 22,
 }: ScrollRevealProps) {
+  const ref = useRef<HTMLDivElement>(null)
   const prefersReducedMotion = useReducedMotion()
+  const disableMotion = prefersReducedMotion === true
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'start 0.78'],
+  })
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    mass: 0.25,
+  })
+
+  const y = useTransform(smoothProgress, [0, 1], [yOffset, 0])
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: yOffset }}
-      whileInView={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      viewport={MOZZA_MOTION.viewport}
-      transition={{
-        duration: 0.45,
-        delay,
-        ease: MOZZA_MOTION.easeOut,
-      }}
+      ref={ref}
+      style={disableMotion ? undefined : { y }}
       className={className}
     >
       {children}
@@ -57,6 +65,8 @@ export function ScrollParallax({
 }: ScrollParallaxProps) {
   const ref = useRef<HTMLDivElement>(null)
   const prefersReducedMotion = useReducedMotion()
+  const disableMotion = prefersReducedMotion === true
+
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start end', 'end start'],
@@ -68,7 +78,7 @@ export function ScrollParallax({
   return (
     <motion.div
       ref={ref}
-      style={prefersReducedMotion ? undefined : { y }}
+      style={disableMotion ? undefined : { y }}
       className={className}
     >
       {children}
@@ -96,6 +106,7 @@ export function MozzaSubpageHero({
   children,
 }: MozzaSubpageHeroProps) {
   const prefersReducedMotion = useReducedMotion()
+  const disableMotion = prefersReducedMotion === true
   const sectionRef = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -108,6 +119,7 @@ export function MozzaSubpageHero({
   return (
     <section
       ref={sectionRef}
+      data-mozza-hero="subpage"
       className="relative w-full overflow-hidden pt-28 md:pt-32 pb-12 md:pb-16"
     >
       {/* Signature curved Mozza Hero Gradient backdrop (echoing Home Hero) */}
@@ -125,7 +137,7 @@ export function MozzaSubpageHero({
       {/* Floating ambient blobs echoing Home Hero */}
       <motion.div
         aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { y: blobOneY }}
+        style={disableMotion ? undefined : { y: blobOneY }}
         className="pointer-events-none absolute top-[12%] right-[6%] w-[120px] md:w-[190px] opacity-85 z-[1]"
       >
         <div className="animate-mozza-float">
@@ -141,7 +153,7 @@ export function MozzaSubpageHero({
 
       <motion.div
         aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { y: blobTwoY }}
+        style={disableMotion ? undefined : { y: blobTwoY }}
         className="pointer-events-none absolute bottom-[14%] left-[4%] md:left-[8%] w-[80px] md:w-[120px] opacity-75 z-[1]"
       >
         <div className="animate-mozza-float-reverse">

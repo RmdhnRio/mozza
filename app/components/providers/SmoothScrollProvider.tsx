@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import Lenis from 'lenis'
 import { MotionConfig } from 'framer-motion'
 
+type ScrollListener = (scrollY: number) => void
+
 interface SmoothScrollContextValue {
   scrollTo: (
     target: string | number | HTMLElement,
@@ -12,27 +14,50 @@ interface SmoothScrollContextValue {
   ) => void
   stop: () => void
   start: () => void
+  subscribeScroll: (listener: ScrollListener) => () => void
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
   scrollTo: () => {},
   stop: () => {},
   start: () => {},
+  subscribeScroll: () => () => {},
 })
 
 export function useSmoothScroll() {
   return useContext(SmoothScrollContext)
 }
 
+function getCurrentScrollY(): number {
+  if (typeof window === 'undefined') return 0
+  return Math.max(
+    window.scrollY || 0,
+    document.documentElement?.scrollTop || 0,
+    document.body?.scrollTop || 0
+  )
+}
+
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null)
+  const listenersRef = useRef<Set<ScrollListener>>(new Set())
   const pathname = usePathname()
 
+  const notifyListeners = useCallback((y: number) => {
+    listenersRef.current.forEach((listener) => listener(y))
+  }, [])
+
   useEffect(() => {
+    const onNativeScroll = () => {
+      notifyListeners(getCurrentScrollY())
+    }
+    window.addEventListener('scroll', onNativeScroll, { passive: true })
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (prefersReducedMotion) {
-      return
+      return () => {
+        window.removeEventListener('scroll', onNativeScroll)
+      }
     }
 
     const lenis = new Lenis({
@@ -47,6 +72,11 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     lenisRef.current = lenis
 
+    const onLenisScroll = ({ scroll }: { scroll: number }) => {
+      notifyListeners(scroll)
+    }
+    lenis.on('scroll', onLenisScroll)
+
     let rafId = 0
     const raf = (time: number) => {
       lenis.raf(time)
@@ -56,10 +86,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     return () => {
       cancelAnimationFrame(rafId)
+      lenis.off('scroll', onLenisScroll)
       lenis.destroy()
       lenisRef.current = null
+      window.removeEventListener('scroll', onNativeScroll)
     }
-  }, [])
+  }, [notifyListeners])
 
   useEffect(() => {
     const hash = typeof window !== 'undefined' ? window.location.hash : ''
@@ -82,7 +114,8 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     } else {
       window.scrollTo(0, 0)
     }
-  }, [pathname])
+    notifyListeners(0)
+  }, [pathname, notifyListeners])
 
   const scrollTo = useCallback(
     (
@@ -122,9 +155,17 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     lenisRef.current?.start()
   }, [])
 
+  const subscribeScroll = useCallback((listener: ScrollListener) => {
+    listenersRef.current.add(listener)
+    listener(getCurrentScrollY())
+    return () => {
+      listenersRef.current.delete(listener)
+    }
+  }, [])
+
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScrollContext.Provider value={{ scrollTo, stop, start }}>
+      <SmoothScrollContext.Provider value={{ scrollTo, stop, start, subscribeScroll }}>
         {children}
       </SmoothScrollContext.Provider>
     </MotionConfig>

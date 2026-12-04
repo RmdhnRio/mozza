@@ -5,7 +5,6 @@ import Image from 'next/image'
 import { ShoppingCart, Plus, Minus, CheckCircle2 } from 'lucide-react'
 import { useCart, CartItem } from '@/app/context/CartContext'
 import { Dialog } from '@/app/components/ui/dialog'
-import { MOZZA_CONTROLS } from '@/app/styles'
 
 const CartItemCard = ({
   item,
@@ -15,36 +14,37 @@ const CartItemCard = ({
   onQuantityChange: (qty: number) => void
 }) => {
   const formatPrice = (val: number) => new Intl.NumberFormat('id-ID').format(val)
+
   return (
-    <div className="flex-shrink-0 flex items-center gap-3 bg-[#faf8fc] rounded-2xl p-2 pr-3.5 border border-[#eceaf0]">
+    <div className="flex-shrink-0 flex items-center gap-3 bg-white rounded-2xl p-2 pr-4 shadow-sm border border-gray-100">
       <div className="relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0">
         <Image src={item.coverImage} alt={item.title} fill className="object-cover" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-plein text-xs font-bold text-gray-900 truncate max-w-[110px]">
+        <p className="text-xs font-medium text-gray-900 truncate max-w-[100px]">
           {item.title}
         </p>
-        <p className="font-switzer text-sm font-bold tabular-nums text-brand-purple">
-          Rp {formatPrice(item.price)}
+        <p className="text-sm font-bold text-brand-peach tabular-nums">
+          Rp. {formatPrice(item.price)}
         </p>
       </div>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => onQuantityChange(item.quantity - 1)}
           aria-label={`Decrease quantity of ${item.title}`}
-          className={`w-7 h-7 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-100 ${MOZZA_CONTROLS.pressable}`}
+          className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
         >
-          <Minus className="w-3 h-3 text-gray-700" aria-hidden="true" />
+          <Minus className="w-3 h-3 text-gray-600" aria-hidden="true" />
         </button>
-        <span className="font-switzer text-sm font-semibold tabular-nums w-5 text-center text-gray-900">
+        <span className="text-sm font-semibold w-5 text-center text-brand-peach tabular-nums">
           {item.quantity}
         </span>
         <button
           type="button"
           onClick={() => onQuantityChange(item.quantity + 1)}
           aria-label={`Increase quantity of ${item.title}`}
-          className={`w-7 h-7 rounded-full bg-brand-purple flex items-center justify-center hover:brightness-110 ${MOZZA_CONTROLS.pressable}`}
+          className="w-6 h-6 rounded-full bg-brand-peach flex items-center justify-center hover:opacity-90 transition-opacity"
         >
           <Plus className="w-3 h-3 text-white" aria-hidden="true" />
         </button>
@@ -54,14 +54,16 @@ const CartItemCard = ({
 }
 
 export function FloatingCart() {
-  const { items, updateQuantity, clearCart, subtotal, recentlyAddedId, suggestions, addItem } = useCart()
+  const { items, updateQuantity, clearCart, subtotal, recentlyAddedId, suggestions, addItem } =
+    useCart()
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [orderPlaced, setOrderPlaced] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
+
   const formatPrice = (val: number) => new Intl.NumberFormat('id-ID').format(val)
   const recentlyAddedItem = items.find((i) => i.id === recentlyAddedId)
-
+  const recentlyAddedIndex = Math.max(0, items.findIndex((i) => i.id === recentlyAddedId))
   const activeExpandedId = suggestions.some((s) => s.id === expandedId) ? expandedId : null
 
   const handleConfirmOrder = () => {
@@ -80,78 +82,78 @@ export function FloatingCart() {
       {items.length > 0 && (
         <div
           data-lenis-prevent
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-4xl"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] w-[95%] max-w-4xl"
         >
-          {/* Suggestion Bubbles */}
+          {/* Floating Suggestion Bubbles positioned above recently added item */}
           {suggestions.length > 0 && recentlyAddedItem && (
-            <div className="flex items-center gap-2 mb-2 px-2">
-              <span className="font-switzer text-xs font-medium text-gray-500 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full shadow-sm border border-[#eceaf0]">
-                Pairs well with:
-              </span>
-              {suggestions.map((suggestion) => (
-                <div key={suggestion.id} className="relative">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExpandedId(activeExpandedId === suggestion.id ? null : suggestion.id)
-                    }
-                    aria-label={`View pairing suggestion ${suggestion.title}`}
-                    className="w-11 h-11 rounded-full overflow-hidden border-2 border-white shadow-md hover:scale-105 transition-transform relative"
-                  >
-                    <Image
-                      src={suggestion.coverImage}
-                      alt={suggestion.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </button>
-
-                  {activeExpandedId === suggestion.id && (
-                    <div
-                      style={{ transformOrigin: 'bottom center' }}
-                      className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-white rounded-2xl p-3 shadow-mozza border border-[#eceaf0] w-48 z-[70] animate-in fade-in slide-in-from-bottom-2"
+            <div className="absolute -top-14 left-0 z-[75] flex gap-2 px-6">
+              <div
+                style={{ marginLeft: `${Math.min(recentlyAddedIndex, 2) * 220}px` }}
+                className="flex gap-2"
+              >
+                {suggestions.map((suggestion) => (
+                  <div key={suggestion.id} className="relative">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedId(activeExpandedId === suggestion.id ? null : suggestion.id)
+                      }
+                      aria-label={`View pairing suggestion ${suggestion.title}`}
+                      className="w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-lg hover:scale-110 transition-transform relative"
                     >
-                      <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-2">
-                        <Image
-                          src={suggestion.coverImage}
-                          alt={suggestion.title}
-                          fill
-                          className="object-cover"
-                        />
+                      <Image
+                        src={suggestion.coverImage}
+                        alt={suggestion.title}
+                        fill
+                        className="object-cover"
+                      />
+                    </button>
+
+                    {activeExpandedId === suggestion.id && (
+                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-white rounded-2xl p-3 shadow-xl border border-gray-100 w-44 z-[80]">
+                        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3 h-3 bg-white rotate-45 border-r border-b border-gray-100" />
+                        <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-2">
+                          <Image
+                            src={suggestion.coverImage}
+                            alt={suggestion.title}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                        <p className="text-sm font-medium text-gray-900 truncate mb-1">
+                          {suggestion.title}
+                        </p>
+                        <p className="text-base font-bold text-gray-900 mb-2 tabular-nums">
+                          Rp. {formatPrice(suggestion.price)}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            addItem(suggestion)
+                            setExpandedId(null)
+                          }}
+                          className="w-full py-2 rounded-xl bg-brand-peach/20 text-brand-peach font-semibold text-sm hover:bg-brand-peach hover:text-white transition-colors"
+                        >
+                          + Add to Cart
+                        </button>
                       </div>
-                      <p className="font-plein text-sm font-bold text-gray-900 truncate mb-0.5">
-                        {suggestion.title}
-                      </p>
-                      <p className="font-switzer text-sm font-bold tabular-nums text-brand-purple mb-2">
-                        Rp {formatPrice(suggestion.price)}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          addItem(suggestion)
-                          setExpandedId(null)
-                        }}
-                        className={`w-full py-2 rounded-full bg-brand-peach/25 text-gray-900 font-switzer font-semibold text-xs hover:bg-brand-peach ${MOZZA_CONTROLS.pressable}`}
-                      >
-                        + Add to Cart
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
           {/* Main Cart Container */}
-          <div className="bg-white/95 backdrop-blur-lg rounded-[2rem] shadow-mozza border border-purple-100/80 p-4">
+          <div className="bg-white/95 backdrop-blur-lg rounded-3xl shadow-2xl border border-gray-100 p-4">
             <div className="relative">
               <div
                 aria-hidden="true"
-                className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"
+                className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"
               />
               <div
                 aria-hidden="true"
-                className="absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"
+                className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"
               />
               <div
                 ref={scrollRef}
@@ -167,23 +169,27 @@ export function FloatingCart() {
               </div>
             </div>
 
-            <div className="h-px bg-[#eceaf0] my-3.5" />
+            <div className="h-px bg-gray-100 my-4" />
 
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="font-switzer text-xs text-gray-500">Subtotal</p>
-                <p className="font-switzer text-xl md:text-2xl font-bold tabular-nums text-gray-900">
-                  Rp {formatPrice(subtotal)}
+                <p className="text-xs text-gray-500">Sub total</p>
+                <p className="text-2xl font-bold text-gray-900 tabular-nums">
+                  Rp. {formatPrice(subtotal)}
                 </p>
-                <p className="font-switzer text-xs text-gray-400">Tax &amp; service included</p>
+                <p className="text-xs text-gray-400">*tax &amp; services included</p>
               </div>
+
               <button
                 type="button"
                 onClick={() => setCheckoutOpen(true)}
-                className={`${MOZZA_CONTROLS.primaryPill} px-7 py-3.5 bg-brand-purple text-white shadow-lg shadow-brand-purple/25 hover:brightness-105`}
+                className="relative group px-8 py-4 rounded-full font-semibold text-gray-900 bg-white transition-transform duration-200 hover:scale-105 active:scale-95"
               >
-                Checkout
-                <ShoppingCart className="w-4 h-4" aria-hidden="true" />
+                <span className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-brand-purple via-brand-pink to-brand-peach opacity-60 blur-xl scale-105 group-hover:opacity-80 transition-opacity" />
+                <span className="absolute inset-0 rounded-full bg-white shadow-lg" />
+                <span className="relative z-10 flex items-center gap-2">
+                  CHECKOUT <ShoppingCart className="w-5 h-5" aria-hidden="true" />
+                </span>
               </button>
             </div>
           </div>
@@ -223,11 +229,11 @@ export function FloatingCart() {
                         {item.title}
                       </p>
                       <p className="font-switzer text-xs text-gray-500 tabular-nums">
-                        {item.quantity} × Rp {formatPrice(item.price)}
+                        {item.quantity} × Rp. {formatPrice(item.price)}
                       </p>
                     </div>
                     <span className="font-switzer font-bold text-sm tabular-nums text-gray-900 shrink-0">
-                      Rp {formatPrice(item.price * item.quantity)}
+                      Rp. {formatPrice(item.price * item.quantity)}
                     </span>
                   </li>
                 ))}
@@ -236,14 +242,14 @@ export function FloatingCart() {
               <div className="flex items-center justify-between pt-4 border-t border-[#eceaf0] mb-6">
                 <span className="font-switzer font-medium text-gray-600">Total</span>
                 <span className="font-switzer font-bold text-xl tabular-nums text-brand-purple">
-                  Rp {formatPrice(subtotal)}
+                  Rp. {formatPrice(subtotal)}
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={handleConfirmOrder}
-                className={`${MOZZA_CONTROLS.primaryPill} w-full py-3.5 bg-brand-purple text-white shadow-lg shadow-brand-purple/25 hover:brightness-105`}
+                className="w-full py-3.5 rounded-full bg-brand-purple text-white font-switzer font-semibold shadow-lg shadow-brand-purple/25 hover:brightness-105 transition-all"
               >
                 Place Cafe Order
               </button>

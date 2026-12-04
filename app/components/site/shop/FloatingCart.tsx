@@ -6,7 +6,6 @@ import { useCart } from './CartContext'
 import { CartItemCard } from './CartItemCard'
 import { FlyingItem } from './FlyingItem'
 import { Dialog } from '@/app/components/ui/dialog'
-import { MOZZA_CONTROLS } from '@/app/styles'
 
 const formatPrice = (price: number): string => {
   return new Intl.NumberFormat('id-ID').format(price)
@@ -48,45 +47,36 @@ export const FloatingCart: React.FC = () => {
         />
       ))}
 
-      {/* Cart Toggle Button (when hidden) */}
+      {/* Cart Toggle Button (when hidden) — Original Yellow Circle + Pink Badge */}
       {!isCartVisible && itemCount > 0 && (
         <button
           type="button"
           onClick={toggleCart}
           aria-label={`Open shopping cart with ${itemCount} items`}
-          className={`
-            fixed bottom-6 right-6 z-50
-            w-14 h-14 rounded-full
-            bg-brand-purple text-white
-            shadow-mozza hover:brightness-105
-            flex items-center justify-center
-            ${MOZZA_CONTROLS.pressable}
-          `}
+          className="fixed bottom-8 right-8 z-[70] w-14 h-14 rounded-full bg-brand-yellow text-gray-900 shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-105"
         >
-          <ShoppingCart size={22} aria-hidden="true" />
-          <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-brand-pink text-white text-xs font-switzer font-bold tabular-nums flex items-center justify-center shadow-sm">
+          <ShoppingCart size={24} aria-hidden="true" />
+          <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-pink-500 text-white text-xs font-bold flex items-center justify-center tabular-nums">
             {itemCount}
           </span>
         </button>
       )}
 
-      {/* Floating Cart Panel — Signature Trolley Shape */}
+      {/* Floating Cart Panel — Original Signature White SVG Trolley Shape */}
       <div
         data-lenis-prevent
         aria-hidden={!isCartVisible}
-        className={`
-          fixed bottom-0 right-[-80px] z-50 max-w-[110vw]
-          transition-transform duration-400 ease-out
-          ${isCartVisible ? 'translate-x-0' : 'translate-x-[120%] pointer-events-none'}
-        `}
+        className={`fixed bottom-0 right-[-80px] z-[70] origin-bottom-right scale-[0.66] sm:scale-[0.86] md:scale-100 transition-transform duration-500 ease-out ${
+          isCartVisible ? 'translate-x-0 pointer-events-auto' : 'translate-x-[120%] pointer-events-none'
+        }`}
       >
-        <div className="relative w-[560px] max-w-[100vw] h-[400px]">
+        <div className="relative w-[580px] h-[420px]">
           <svg
             aria-hidden="true"
             viewBox="0 0 580 420"
             className="absolute inset-0 w-full h-full"
             style={{
-              filter: 'drop-shadow(-12px -8px 28px rgba(165,109,199,0.22))',
+              filter: 'drop-shadow(-15px -10px 30px rgba(0,0,0,0.15))',
             }}
           >
             <path
@@ -117,14 +107,14 @@ export const FloatingCart: React.FC = () => {
             type="button"
             onClick={hideCart}
             aria-label="Minimize shopping cart"
-            className={`absolute top-[100px] left-[22px] w-9 h-9 rounded-full bg-white shadow-mozza-card border border-[#eceaf0] flex items-center justify-center hover:bg-purple-50 text-gray-600 hover:text-brand-purple z-20 ${MOZZA_CONTROLS.pressable}`}
+            className="absolute top-[100px] left-[20px] w-8 h-8 rounded-full bg-white shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors z-20"
           >
-            <ChevronRight size={18} aria-hidden="true" />
+            <ChevronRight size={18} className="text-gray-600" aria-hidden="true" />
           </button>
 
           {/* Cart Content */}
-          <div className="absolute top-[128px] left-[70px] right-[80px] bottom-[48px]">
-            <div className="relative mb-3">
+          <div className="absolute top-[130px] left-[70px] right-[80px] bottom-[50px]">
+            <div className="relative mb-4">
               <div
                 aria-hidden="true"
                 className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"
@@ -137,11 +127,16 @@ export const FloatingCart: React.FC = () => {
               <div
                 ref={scrollContainerRef}
                 className="flex gap-3 overflow-x-auto py-2 px-1 brand-scroll overscroll-contain"
+                style={{
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                  scrollBehavior: 'smooth',
+                }}
               >
                 {items.length === 0 ? (
                   <div className="flex-1 text-center py-4 w-full">
                     <ShoppingCart size={24} className="mx-auto text-gray-300 mb-2" aria-hidden="true" />
-                    <p className="font-switzer text-gray-400 text-sm">Your cart is empty</p>
+                    <p className="text-gray-400 text-sm">Your cart is empty</p>
                   </div>
                 ) : (
                   items.map((item) => <CartItemCard key={item.product.id} item={item} />)
@@ -149,25 +144,29 @@ export const FloatingCart: React.FC = () => {
               </div>
             </div>
 
-            <div className="h-px bg-[#eceaf0] mb-3.5" />
+            <div className="h-px bg-gray-200 mb-4" />
 
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="font-switzer text-gray-500 text-xs">Subtotal</p>
-                <p className="font-switzer font-bold text-2xl tabular-nums text-gray-900">
-                  Rp {formatPrice(subtotal)}
+                <p className="text-gray-500 text-sm">Sub Total</p>
+                <p className="font-switzer font-bold text-2xl text-gray-900 tabular-nums">
+                  Rp. {formatPrice(subtotal)}
                 </p>
-                <p className="font-switzer text-xs text-gray-400">Tax not included</p>
+                <p className="text-xs text-gray-400">*tax not included</p>
               </div>
 
               <button
                 type="button"
                 disabled={items.length === 0}
                 onClick={() => setCheckoutOpen(true)}
-                className={`${MOZZA_CONTROLS.primaryPill} px-5 py-2.5 mr-8 bg-brand-purple text-white text-sm shadow-lg shadow-brand-purple/25 hover:brightness-105`}
+                className="px-5 py-2.5 mr-10 rounded-full bg-white border border-pink-100 font-switzer font-semibold text-brand-peach text-sm flex items-center gap-2 hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{
+                  boxShadow:
+                    '0 6px 20px rgba(255, 140, 100, 0.3), 0 3px 10px rgba(255, 180, 100, 0.2)',
+                }}
               >
-                Checkout
-                <ShoppingCart size={15} aria-hidden="true" />
+                CHECKOUT
+                <ShoppingCart size={16} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -207,27 +206,27 @@ export const FloatingCart: React.FC = () => {
                         {item.product.title}
                       </p>
                       <p className="font-switzer text-xs text-gray-500 tabular-nums">
-                        {item.quantity} × Rp {formatPrice(item.product.price)}
+                        {item.quantity} × Rp. {formatPrice(item.product.price)}
                       </p>
                     </div>
                     <span className="font-switzer font-bold text-sm tabular-nums text-gray-900 shrink-0">
-                      Rp {formatPrice(item.product.price * item.quantity)}
+                      Rp. {formatPrice(item.product.price * item.quantity)}
                     </span>
                   </li>
                 ))}
               </ul>
 
               <div className="flex items-center justify-between pt-4 border-t border-[#eceaf0] mb-6">
-                <span className="font-switzer font-medium text-gray-600">Subtotal</span>
+                <span className="font-switzer font-medium text-gray-600">Sub Total</span>
                 <span className="font-switzer font-bold text-xl tabular-nums text-brand-purple">
-                  Rp {formatPrice(subtotal)}
+                  Rp. {formatPrice(subtotal)}
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={handleConfirmCheckout}
-                className={`${MOZZA_CONTROLS.primaryPill} w-full py-3.5 bg-brand-purple text-white shadow-lg shadow-brand-purple/25 hover:brightness-105`}
+                className="w-full py-3.5 rounded-full bg-brand-purple text-white font-switzer font-semibold shadow-lg shadow-brand-purple/25 hover:brightness-105 transition-all"
               >
                 Confirm Shop Order
               </button>
