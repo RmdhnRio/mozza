@@ -1,6 +1,6 @@
-// app/cafe/page.tsx
 'use client'
-import React, { useState, useEffect, useCallback } from 'react'
+
+import React, { useState, useMemo, useCallback } from 'react'
 import Navbar from '@/app/components/site/landing/Navbar'
 import Footer from '@/app/components/site/landing/Footer'
 import { HeroSlideShow } from '@/app/components/site/cafe-landing/HeroSlideShow'
@@ -10,68 +10,63 @@ import { CompanionCardsGrid } from '@/app/components/site/cafe-landing/Companion
 import { CompanionDetail } from '@/app/components/site/cafe-landing/CompanionDetail'
 import { DayNavItem, CompanionData } from '@/app/components/site/cafe-landing/cafe-landing-types'
 import { getCompanionsForDate } from '@/app/components/site/cafe-landing/companion-data'
+import { MozzaSubpageHero } from '@/app/components/site/shared/MotionPrimitives'
+import { MOZZA_LAYOUT } from '@/app/styles'
+import { useSmoothScroll } from '@/app/components/providers/SmoothScrollProvider'
+
 export default function CafePage() {
-    // State: Selected date from TodayHighlight
-    const [selectedDate, setSelectedDate] = useState<Date>(new Date())
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date())
+  const [selectedCompanionId, setSelectedCompanionId] = useState<string | null>(null)
+  const { scrollTo } = useSmoothScroll()
 
-    // State: Companions for selected date
-    const [companions, setCompanions] = useState<CompanionData[]>([])
+  const companions = useMemo(
+    () => getCompanionsForDate(selectedDate),
+    [selectedDate]
+  )
 
-    // State: Selected companion for detail view
-    const [selectedCompanion, setSelectedCompanion] = useState<CompanionData | null>(null)
-    // Update companions when date changes
-    useEffect(() => {
-        const dateCompanions = getCompanionsForDate(selectedDate)
-        setCompanions(dateCompanions)
+  const selectedCompanion = useMemo(() => {
+    if (companions.length === 0) return null
+    return companions.find((c) => c.id === selectedCompanionId) ?? companions[0]
+  }, [companions, selectedCompanionId])
 
-        // Auto-select first companion, or clear if none
-        if (dateCompanions.length > 0) {
-            setSelectedCompanion(dateCompanions[0])
-        } else {
-            setSelectedCompanion(null)
-        }
-    }, [selectedDate])
-    // Handler: Date selected from TodayHighlight
-    const handleDaySelect = useCallback((day: DayNavItem) => {
-        setSelectedDate(day.date)
-    }, [])
-    // Handler: Companion card clicked
-    const handleCompanionSelect = (companion: CompanionData) => {
-        setSelectedCompanion(companion)
+  const handleDaySelect = useCallback((day: DayNavItem) => {
+    setSelectedDate(day.date)
+    setSelectedCompanionId(null)
+  }, [])
+
+  const handleCompanionSelect = (companion: CompanionData) => {
+    setSelectedCompanionId(companion.id)
+    const detailEl = document.getElementById('companion-detail')
+    if (detailEl) {
+      scrollTo(detailEl, { offset: -104, duration: 0.9 })
     }
-    return (
-        <main className="min-h-screen bg-white">
-            <Navbar variant="dark" />
+  }
 
-            <div className="pt-24 md:pt-28 pb-16">
-                {/* Step 1: Hero Slideshow */}
-                <HeroSlideShow className="mb-8 md:mb-12" />
+  return (
+    <div className={MOZZA_LAYOUT.pageShell}>
+      <Navbar variant="light" />
 
-                {/* Step 2: Menu CTA Banner */}
-                <MenuCtaBanner className="mb-8 md:mb-12" />
+      <main id="main-content">
+        <MozzaSubpageHero
+          eyebrow="Mozza Pet Cafe"
+          title="Meet Our Furry Companions"
+          description="Check who’s hanging out at Mozza Pet Cafe today, pick your favorite companion, and enjoy warm coffee & treats together."
+        />
 
-                {/* Step 3: Today's Highlight Navigation */}
-                <TodayHighlight
-                    onDaySelect={handleDaySelect}
-                    className="mb-8 md:mb-12"
-                />
+        <div className="py-10 md:py-14 space-y-10 md:space-y-14">
+          <HeroSlideShow />
+          <MenuCtaBanner />
+          <TodayHighlight onDaySelect={handleDaySelect} />
+          <CompanionCardsGrid
+            companions={companions}
+            selectedId={selectedCompanion?.id}
+            onSelect={handleCompanionSelect}
+          />
+          <CompanionDetail companion={selectedCompanion} />
+        </div>
+      </main>
 
-                {/* Step 4: Companion Cards Grid */}
-                <CompanionCardsGrid
-                    companions={companions}
-                    selectedId={selectedCompanion?.id}
-                    onSelect={handleCompanionSelect}
-                    className="mb-8 md:mb-12"
-                />
-
-                {/* Step 5: Companion Detail */}
-                <CompanionDetail
-                    companion={selectedCompanion}
-                    className="mb-8 md:mb-12"
-                />
-            </div>
-
-            <Footer />
-        </main>
-    )
+      <Footer />
+    </div>
+  )
 }

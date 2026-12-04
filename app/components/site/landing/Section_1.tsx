@@ -1,63 +1,85 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
+import { ScrollReveal, ScrollParallax } from '@/app/components/site/shared/MotionPrimitives'
+import { MOZZA_SURFACES } from '@/app/styles'
 
 export default function Section1() {
   const services = [
-    { title: 'Pet Food', desc: 'High-quality nutrition for your pets every day.', icon: '/images/icon_petfood.png', color: 'text-pink-400' },
-    { title: 'Grooming', desc: 'Professional grooming to keep them clean and comfy.', icon: '/images/icon_grooming.png', color: 'text-teal-400' },
-    { title: 'Pet Hotel', desc: 'Safe and cozy stays while you’re away.', icon: '/images/icon_pethotel.png', color: 'text-purple-400' },
-    { title: 'Pet Cafe', desc: 'Hang out with your furry friends and relax.', icon: '/images/icon_petcafe.png', color: 'text-yellow-400' },
+    {
+      title: 'Pet Food',
+      desc: 'High-quality nutrition for your pets every day.',
+      icon: '/images/icon_petfood.png',
+      color: 'text-pink-500',
+      href: '/shop',
+    },
+    {
+      title: 'Grooming',
+      desc: 'Professional grooming to keep them clean and comfy.',
+      icon: '/images/icon_grooming.png',
+      color: 'text-teal-500',
+      href: '#grooming',
+    },
+    {
+      title: 'Pet Hotel',
+      desc: 'Safe and cozy stays while you’re away.',
+      icon: '/images/icon_pethotel.png',
+      color: 'text-brand-purple',
+      href: '#pet-hotel',
+    },
+    {
+      title: 'Pet Cafe',
+      desc: 'Hang out with your furry friends and relax.',
+      icon: '/images/icon_petcafe.png',
+      color: 'text-amber-500',
+      href: '/cafe',
+    },
   ]
 
   return (
-    <section id="service" className="relative bg-white pb-16 md:pb-24 pt-10 px-4">
-
-      <h2 className="text-center font-plein text-3xl md:text-4xl text-purple-500 mb-8 md:mb-5">
-        Everything you need, <br /> all in one piece!
-      </h2>
+    <section id="service" className="relative bg-white pb-16 md:pb-24 pt-6 px-4">
+      <ScrollReveal>
+        <h2 className="text-center font-plein font-bold text-3xl md:text-4xl text-brand-purple mb-10 md:mb-12 leading-[1.15] [text-wrap:balance]">
+          Everything you need, <br /> all in one place!
+        </h2>
+      </ScrollReveal>
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center px-4 md:px-16 lg:px-24">
-
-        {/* Left Dog Illustration */}
-        <div className="relative w-full max-w-[320px] md:max-w-[480px]">
+        {/* Left Dog Illustration with subtle Lenis scroll parallax */}
+        <ScrollParallax offset={24} className="relative w-full max-w-[320px] md:max-w-[480px] mx-auto">
           <Image
             src="/images/shopping_dog.png"
             width={480}
             height={480}
-            alt="shopping dog"
-            className="object-contain"
+            alt="Dog carrying a Mozza shopping bag"
+            className="object-contain w-full h-auto"
           />
-        </div>
+        </ScrollParallax>
 
         {/* Right Service Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
           {services.map((s, i) => (
-            <div
-              key={i}
-              className="
-                group p-6 rounded-3xl border border-gray-100 bg-white
-                transition-all duration-300
-                hover:shadow-[0_20px_60px_rgba(0,0,0,0.08)]
-                hover:-translate-y-1
-              "
-            >
-              <div className="mb-3">
-                <Image src={s.icon} width={48} height={48} alt={s.title} />
-              </div>
+            <ScrollReveal key={s.title} delay={i * 0.08}>
+              <Link
+                href={s.href}
+                className={`block group p-6 ${MOZZA_SURFACES.card} focus-visible:ring-2 focus-visible:ring-brand-purple`}
+              >
+                <div className="mb-3 transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
+                  <Image src={s.icon} width={48} height={48} alt="" />
+                </div>
 
-              <h3 className={`font-plein text-lg font-semibold ${s.color}`}>
-                {s.title}
-              </h3>
+                <h3 className={`font-plein text-lg font-semibold ${s.color}`}>
+                  {s.title}
+                </h3>
 
-              <p className="font-switzer text-sm text-gray-500 mt-1 leading-snug">
-                {s.desc}
-              </p>
-
-            </div>
+                <p className="font-switzer text-sm text-gray-500 mt-1.5 leading-relaxed [text-wrap:pretty]">
+                  {s.desc}
+                </p>
+              </Link>
+            </ScrollReveal>
           ))}
         </div>
-
       </div>
     </section>
   )

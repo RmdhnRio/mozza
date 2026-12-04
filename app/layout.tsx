@@ -1,21 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { plein, switzer } from "./fonts";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { SmoothScrollProvider } from "./components/providers/SmoothScrollProvider";
 
 export const metadata: Metadata = {
-  title: "Mozza",
-  description: "Mozza - Comfortable Place for your Anabul",
+  title: "Mozza — Comfortable Place for your Anabul",
+  description: "Mozza - Comfortable Place for your Anabul. Pet Food, Grooming, Pet Hotel, Pet Cafe, and Shop.",
 };
 
 export default function RootLayout({
@@ -26,9 +16,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${plein.variable} ${switzer.variable} ${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${plein.variable} ${switzer.variable} antialiased bg-white text-[#171717]`}
       >
-        {children}
+        <SmoothScrollProvider>
+          {children}
+        </SmoothScrollProvider>
       </body>
     </html>
   );

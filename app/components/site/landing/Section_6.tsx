@@ -1,61 +1,117 @@
-import React from 'react';
-import Image from 'next/image';
-import { Mail } from 'lucide-react';
+'use client'
+
+import React, { useState } from 'react'
+import Image from 'next/image'
+import { Mail, Check } from 'lucide-react'
+import { ScrollReveal } from '@/app/components/site/shared/MotionPrimitives'
 
 export default function Section_6() {
-    return (
-        <section className="w-full py-20 bg-white">
-            <div className="container mx-auto px-4 md:px-8 lg:px-16">
+  const [email, setEmail] = useState('')
+  const [status, setStatus] = useState<'idle' | 'error' | 'success'>('idle')
 
-                {/*  Main Card with Gradient */}
-                <div className="relative w-full max-w-6xl mx-auto rounded-[3rem] overflow-hidden bg-gradient-to-r from-[#F9A8D4] to-[#DDA5FF] shadow-2xl min-h-[400px] flex flex-col justify-center items-center text-center p-8 md:p-12">
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const trimmed = email.trim()
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setStatus('error')
+      return
+    }
+    setStatus('success')
+    setEmail('')
+  }
 
-                    {/* Cat Paw - bottom left */}
-                    <div className="absolute top-[1rem] left-[-5rem] w-32 md:w-48 lg:w-80 z-10">
-                        <Image
-                            src="/images/cat_paw.png"
-                            alt="Cat Paw"
-                            width={500}
-                            height={500}
-                            className="object-contain"
-                        />
-                    </div>
-
-                    {/* Twingle - Top Right */}
-                    <div className="absolute top-0 right-0 w-48 md:w-72 lg:w-90 z-10">
-                        <Image
-                            src="/images/twingle.png"
-                            alt="Twingle"
-                            width={500}
-                            height={500}
-                            className="object-contain"
-                        />
-                    </div>
-
-                    {/* Main Content */}
-                    <div className="relative z-20 max-w-2xl mx-auto space-y-6">
-                        <div className="space-y-2">
-                            <p className="text-white text-lg md:text-xl font-medium tracking-wide">
-                                Subscribe to our newsletter
-                            </p>
-                            <h2 className="text-3xl md:text-5xl font-bold text-white leading-tight">
-                                For our Promos and Benefits
-                            </h2>
-                        </div>
-
-                        {/* Email Input Field */}
-                        <div className="bg-white p-2 rounded-full shadow-lg flex items-center max-w-lg mx-auto mt-8 transition-transform focus-withn:scale-105 duration-300">
-                            <input
-                                type="email"
-                                placeholder="Example@email.com"
-                                className="flex-1 px-6 py-3 text-gray-700 placeholder-gray-400 bg-transparent border-none outline-none focus:ring-0 text-base md:text-lg" />
-                            <button className="bg-[#A855F7] hover:bg-[#9333EA] text-white p-3 md:p-4 rounded-full transition-colors shadow-md flex items-center justify-center group">
-                                <Mail className="w-6 h-6 group-hover:scale-110 transition-transform" />
-                            </button>
-                        </div>
-                    </div>
-                </div>
+  return (
+    <section id="contact" className="w-full py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-6 md:px-16 lg:px-24">
+        <ScrollReveal>
+          {/* Main Card with Signature Mozza Gradient */}
+          <div className="relative w-full rounded-[3rem] overflow-hidden bg-gradient-to-r from-[#F9A8D4] to-[#DDA5FF] shadow-mozza min-h-[400px] flex flex-col justify-center items-center text-center p-8 md:p-12">
+            {/* Cat Paw - left */}
+            <div aria-hidden="true" className="pointer-events-none absolute top-[1rem] left-[-5rem] w-32 md:w-48 lg:w-80 z-10">
+              <Image
+                src="/images/cat_paw.png"
+                alt=""
+                width={500}
+                height={500}
+                className="object-contain"
+              />
             </div>
-        </section>
-    )
+
+            {/* Twingle - Top Right */}
+            <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-48 md:w-72 lg:w-90 z-10">
+              <Image
+                src="/images/twingle.png"
+                alt=""
+                width={500}
+                height={500}
+                className="object-contain"
+              />
+            </div>
+
+            {/* Main Content */}
+            <div className="relative z-20 max-w-2xl mx-auto space-y-6">
+              <div className="space-y-2">
+                <p className="font-switzer text-white text-lg md:text-xl font-medium tracking-wide">
+                  Subscribe to our newsletter
+                </p>
+                <h2 className="font-plein text-3xl md:text-5xl font-bold text-white leading-[1.1] tracking-[-0.02em] [text-wrap:balance]">
+                  For our Promos and Benefits
+                </h2>
+              </div>
+
+              {/* Email Input Field */}
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                className="bg-white p-2 rounded-full shadow-lg flex items-center max-w-lg mx-auto mt-8 transition-transform duration-200 ease-out focus-within:scale-[1.02]"
+              >
+                <label htmlFor="newsletter-email" className="sr-only">
+                  Email address
+                </label>
+                <input
+                  id="newsletter-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    if (status !== 'idle') setStatus('idle')
+                  }}
+                  aria-invalid={status === 'error'}
+                  aria-describedby="newsletter-feedback"
+                  placeholder="example@email.com"
+                  className="flex-1 min-w-0 px-5 py-3 text-gray-800 placeholder:text-gray-400 bg-transparent border-none outline-none focus-visible:outline-none text-base md:text-lg font-switzer"
+                />
+                <button
+                  type="submit"
+                  aria-label="Subscribe to newsletter"
+                  className="bg-brand-purple hover:bg-[#8b4fb3] text-white p-3.5 md:p-4 rounded-full transition-[transform,background-color] duration-150 ease-out shadow-md flex items-center justify-center group enabled:active:scale-[0.96] shrink-0"
+                >
+                  {status === 'success' ? (
+                    <Check className="w-6 h-6" aria-hidden="true" />
+                  ) : (
+                    <Mail className="w-6 h-6 group-hover:scale-105 transition-transform duration-150" aria-hidden="true" />
+                  )}
+                </button>
+              </form>
+
+              <div id="newsletter-feedback" role="status" aria-live="polite" className="min-h-[24px]">
+                {status === 'error' && (
+                  <p className="font-switzer text-sm font-medium text-white bg-black/25 inline-block px-4 py-1 rounded-full">
+                    Please enter a valid email address.
+                  </p>
+                )}
+                {status === 'success' && (
+                  <p className="font-switzer text-sm font-medium text-white bg-black/20 inline-block px-4 py-1 rounded-full">
+                    You’re subscribed! Watch your inbox for Mozza promos.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </ScrollReveal>
+      </div>
+    </section>
+  )
 }

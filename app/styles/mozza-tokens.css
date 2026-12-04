@@ -1,0 +1,179 @@
+/* ==========================================================================
+   Mozza Unified Design System Tokens
+   Single source of truth derived from the Main Landing Page (Home).
+   Shared across Home (/), Cafe (/cafe), Menu (/menu), and Shop (/shop).
+   ========================================================================== */
+
+:root {
+  /* Surface & Canvas */
+  --mozza-bg: #ffffff;
+  --mozza-surface: #ffffff;
+  --mozza-surface-subtle: #faf8fc;
+  --mozza-surface-muted: #f5f3f7;
+  --mozza-surface-warm: #fff8eb;
+
+  /* Ink / Typography */
+  --mozza-ink-primary: #171717;
+  --mozza-ink-secondary: #4b5563;
+  --mozza-ink-muted: #6b7280;
+  --mozza-ink-subtle: #9ca3af;
+
+  /* Brand Palette (from Home Hero & Sections) */
+  --mozza-purple: #a56dc7;
+  --mozza-purple-deep: #8b4fb3;
+  --mozza-pink: #ff6c99;
+  --mozza-pink-soft: #ffbcbc;
+  --mozza-peach: #ffc73b;
+  --mozza-peach-soft: #ffe7aa;
+  --mozza-orange-soft: #fdbb85;
+  --mozza-green: #41eac1;
+  --mozza-turquoise: #3be8c6;
+  --mozza-lavender: #dda5ff;
+
+  /* Borders */
+  --mozza-border-subtle: rgba(165, 109, 199, 0.12);
+  --mozza-border-neutral: #eceaf0;
+
+  /* Signature Gradients */
+  --mozza-hero-gradient: linear-gradient(135deg, #dda5ff 0%, #ffbcbc 52%, #ffc73b 100%);
+  --mozza-cta-gradient: linear-gradient(135deg, #f9a8d4 0%, #dda5ff 100%);
+  --mozza-warm-gradient: linear-gradient(135deg, #ff6c99 0%, #ffc73b 100%);
+
+  /* Elevation & Shadows */
+  --mozza-shadow-halo:
+    0px 40px 120px rgba(250, 150, 200, 0.24),
+    0px 20px 60px rgba(200, 120, 255, 0.34),
+    0px 0px 40px rgba(255, 190, 240, 0.16);
+  --mozza-shadow-card:
+    0px 12px 32px rgba(165, 109, 199, 0.08),
+    0px 2px 8px rgba(23, 23, 23, 0.04);
+  --mozza-shadow-card-hover:
+    0px 24px 56px rgba(165, 109, 199, 0.16),
+    0px 6px 18px rgba(255, 108, 153, 0.1);
+
+  /* Layout Metrics */
+  --mozza-header-height: 5.5rem;
+}
+
+/* Sticky header scroll-padding so anchored & focused targets are never hidden (WCAG 2.4.11) */
+html {
+  scroll-padding-block-start: 6rem;
+}
+
+/* Lenis smooth scroll base contract (avoid native scroll-behavior: smooth conflict) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Brand selection styling */
+::selection {
+  background-color: rgba(221, 165, 255, 0.35);
+  color: #171717;
+}
+
+/* Consistent accessible focus ring across interactive controls */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--mozza-purple);
+  outline-offset: 2px;
+}
+
+/* Remove double tap highlight on touch controls */
+:where(a, button) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Signature Mozza Shadows */
+.shadow-mozza {
+  box-shadow:
+    0px 40px 120px rgba(250, 150, 200, 0.28),
+    0px 20px 60px rgba(200, 120, 255, 0.42),
+    0px 0px 40px rgba(255, 190, 240, 0.18);
+}
+
+.shadow-mozza-card {
+  box-shadow: var(--mozza-shadow-card);
+}
+
+.shadow-mozza-card-hover {
+  box-shadow: var(--mozza-shadow-card-hover);
+}
+
+/* Scrollbar hiding for horizontal rails */
+.brand-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.brand-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Organic Blob Floating Keyframes (GPU compositor-only transforms) */
+@keyframes mozza-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(3deg);
+  }
+}
+
+@keyframes mozza-float-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, 12px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes mozza-float-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-8px, -10px, 0) scale(1.03);
+  }
+}
+
+.animate-mozza-float {
+  animation: mozza-float-slow 7.5s ease-in-out infinite;
+}
+
+.animate-mozza-float-reverse {
+  animation: mozza-float-reverse 9s ease-in-out infinite;
+}
+
+.animate-mozza-float-drift {
+  animation: mozza-float-drift 8.2s ease-in-out infinite;
+}
+
+/* Respect user reduced motion preference globally */
+@media (prefers-reduced-motion: reduce) {
+  .animate-mozza-float,
+  .animate-mozza-float-reverse,
+  .animate-mozza-float-drift,
+  .animate-cart-bounce {
+    animation: none !important;
+  }
+
+  .animate-in {
+    animation: none !important;
+  }
+}
