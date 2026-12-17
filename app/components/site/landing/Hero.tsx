@@ -146,12 +146,12 @@ export default function Hero() {
         </motion.div>
 
         {/* DISPLAY TYPOGRAPHY — Always immediately visible, zero opacity-0 trap */}
-        <div className="relative z-[8] h-full flex items-center pt-16 pb-20 sm:pt-12 sm:pb-8">
+        <div className="relative z-[8] h-full flex items-start pt-28 sm:items-center sm:pt-12 sm:pb-8">
           <motion.div
             style={disableMotion ? undefined : { y: yTextScroll }}
-            className="w-full px-6 sm:pl-[23%] md:pl-[24.5%] lg:pl-[25%] text-center sm:text-left"
+            className="w-full px-6 sm:pl-[26%] md:pl-[27%] lg:pl-[28%] text-center sm:text-left"
           >
-            <h1 className="font-switzer text-white font-medium leading-[1.03] tracking-[-0.02em] text-[2.85rem] sm:text-[3.75rem] md:text-[4.65rem] lg:text-[5.8rem] xl:text-[6.5rem] drop-shadow-[0_2px_18px_rgba(165,109,199,0.12)]">
+            <h1 className="font-switzer text-white font-medium leading-[1.03] tracking-[-0.02em] text-[2.65rem] sm:text-[3.65rem] md:text-[4.55rem] lg:text-[5.65rem] xl:text-[6.4rem] drop-shadow-[0_2px_18px_rgba(165,109,199,0.12)]">
               We Care your <br />
               Anabul <br />
               the same <br />
@@ -161,38 +161,37 @@ export default function Hero() {
         </div>
 
         {/*
-          3D DOG — Anchored at bottom-0 with height-proportional translate-y-[12%].
-          Because dog.png paws sit at 98% from top, translating 12% of its own height
-          keeps the paws consistently resting on the white floor below the curve at EVERY viewport size.
+          3D DOG — /assets/aistudio/dog_figure_8d57c644.png (2720x1530, transparent alpha).
+          Subject spans 34.4% width (30.1% left pad) and 86.6% height (5.4% bottom pad).
+          Scaled proportionally to match the calico cat while anchored left with -translate-x-[31%]
+          so there is clear breathing room before the hero headline at every viewport width.
         */}
         <motion.div
           style={disableMotion ? undefined : { y: yDogScroll }}
           className="
             pointer-events-none absolute z-[20]
             bottom-0
-            left-[2%] sm:left-[4.5%] md:left-[6.5%] lg:left-[7.5%]
-            w-[clamp(140px,24vw,385px)]
+            left-[-1%] sm:left-[0%] md:left-[0.5%] lg:left-[1%]
+            w-[clamp(360px,64vw,1000px)]
           "
         >
-          <div className="translate-y-[12%]">
+          <div className="-translate-x-[31%] translate-y-[16%]">
             <Image
-              src="/images/dog.png"
-              width={477}
-              height={647}
+              src="/assets/aistudio/dog_figure_8d57c644.png"
+              width={2720}
+              height={1530}
               priority
-              className="w-full h-auto select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.08)]"
-              alt="Cute brown and white 3D dog sitting comfortably at Mozza"
+              className="w-full h-auto select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.09)]"
+              alt="Cute golden 3D puppy sitting comfortably at Mozza"
             />
           </div>
         </motion.div>
 
         {/*
-          3D CAT — Anchored at bottom-0 with height-proportional translate-y-[51%].
-          In cat.png (1012x852), the horizontal front-paws & belly resting line is at 50.5% from top
-          (49.5% from bottom, with 19.6% transparent padding below the dangling hind leg).
-          Using bottom-0 + translate-y-[51%] locks the cat's front paws & belly pixel-perfectly
-          right onto the gradient-to-white seam with the hind leg dangling into the white below
-          at EVERY single viewport width (mobile, tablet, laptop, desktop, ultrawide).
+          3D CAT — /assets/aistudio/cat.webp_18476c86_6bca2acd.png (2204x1856, transparent alpha).
+          Front-paws & belly resting line sits at 50.5% from top (49.5% from bottom, 19.6% bottom pad).
+          Anchored at bottom-0 with translate-y-[51%] so front paws & belly lock directly onto the
+          gradient-to-white seam with the hind leg dangling cleanly into the white area at every screen size.
         */}
         <motion.div
           style={disableMotion ? undefined : { y: yCatScroll }}
@@ -205,12 +204,12 @@ export default function Hero() {
         >
           <div className="translate-y-[51%]">
             <Image
-              src="/images/cat.png"
-              width={1012}
-              height={852}
+              src="/assets/aistudio/cat.webp_18476c86_6bca2acd.png"
+              width={2204}
+              height={1856}
               priority
               className="w-full h-auto select-none drop-shadow-[0_20px_30px_rgba(0,0,0,0.09)]"
-              alt="Cute ginger 3D cat relaxing along the hero edge at Mozza"
+              alt="Cute calico 3D cat relaxing along the hero edge at Mozza"
             />
           </div>
         </motion.div>

@@ -27,13 +27,16 @@ export default function Section_6() {
           {/* Main Card with Signature Mozza Gradient */}
           <div className="relative w-full rounded-[3rem] overflow-hidden bg-gradient-to-r from-[#F9A8D4] to-[#DDA5FF] shadow-mozza min-h-[400px] flex flex-col justify-center items-center text-center p-8 md:p-12">
             {/* Cat Paw - left */}
-            <div aria-hidden="true" className="pointer-events-none absolute top-[1rem] left-[-5rem] w-32 md:w-48 lg:w-80 z-10">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[-1.25rem] md:bottom-[-1.5rem] left-[-6rem] md:left-[-9.5rem] lg:left-[-12rem] w-[220px] md:w-[380px] lg:w-[540px] z-10"
+            >
               <Image
-                src="/images/cat_paw.png"
+                src="/assets/aistudio/Ubah_style_gambar_kucing_calico_4d962e56_39d927f0.png"
                 alt=""
-                width={500}
-                height={500}
-                className="object-contain"
+                width={2720}
+                height={1530}
+                className="object-contain w-full h-auto"
               />
             </div>
 

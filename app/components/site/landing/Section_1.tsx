@@ -49,9 +49,9 @@ export default function Section1() {
         {/* Left Dog Illustration with subtle Lenis scroll parallax */}
         <ScrollParallax offset={24} className="relative w-full max-w-[320px] md:max-w-[480px] mx-auto">
           <Image
-            src="/images/shopping_dog.png"
-            width={480}
-            height={480}
+            src="/assets/aistudio/shopping_dog.png_10f28328_e75ce8a6.png"
+            width={2176}
+            height={1887}
             alt="Dog carrying a Mozza shopping bag"
             className="object-contain w-full h-auto"
           />
